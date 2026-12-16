@@ -1,0 +1,3205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chore Hub" />
+  <meta name="theme-color" content="#070a1c" />
+  <title>Gabriella's Chore Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-midnight: #060918;
+      --bg-navy: #0d1333;
+      --bg-violet: #181442;
+      --stitch-blue: #38bdf8;
+      --deep-blue: #2e86de;
+      --cosmic-violet: #8b5cf6;
+      --mint-glow: #2dd4bf;
+      --amber-glow: #fbbf24;
+      --hibiscus-coral: #ff6b81;
+
+      --text-main: #f8fafc;
+      --text-soft: rgba(226, 232, 240, 0.86);
+      --text-muted: rgba(148, 163, 184, 0.86);
+
+      --glass-surface: rgba(18, 24, 54, 0.56);
+      --glass-surface-strong: rgba(13, 19, 46, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border-rim: rgba(255, 255, 255, 0.28);
+
+      --radius-card: 24px;
+      --radius-pill: 999px;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-midnight);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Cosmic Nebula Background & Starlight */
+    .cosmic-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(ellipse 75% 55% at 86% 12%, rgba(139, 92, 246, 0.28) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 50% at 14% 16%, rgba(56, 189, 248, 0.24) 0%, transparent 58%),
+        radial-gradient(ellipse 65% 50% at 80% 86%, rgba(46, 134, 222, 0.2) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 45% at 16% 84%, rgba(139, 92, 246, 0.16) 0%, transparent 58%),
+        linear-gradient(155deg, var(--bg-midnight) 0%, var(--bg-navy) 52%, var(--bg-violet) 100%);
+    }
+
+    .starfield {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0.45;
+      animation: starTwinkle var(--dur, 4s) ease-in-out infinite alternate;
+    }
+
+    @keyframes starTwinkle {
+      0% { opacity: 0.15; transform: scale(0.85); }
+      100% { opacity: 0.92; transform: scale(1.25); }
+    }
+
+    /* Liquid Glass Surfaces */
+    .glass-card {
+      position: relative;
+      background: var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-top-color: var(--glass-border-rim);
+      border-left-color: rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-card);
+      box-shadow:
+        0 18px 44px rgba(2, 6, 23, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        inset 0 -20px 36px -24px rgba(56, 189, 248, 0.22);
+    }
+
+    .glass-pill {
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.32);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Buttons & Inputs */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: linear-gradient(135deg, var(--cosmic-violet) 0%, var(--deep-blue) 55%, var(--stitch-blue) 100%);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(46, 134, 222, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.42; cursor: not-allowed; filter: none; transform: none; }
+
+    .btn-google {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: #ffffff;
+      color: #0f172a;
+      font-family: var(--font-sans);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.4);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-google:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    .btn-google:active { transform: scale(0.98); }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+    }
+
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.3); }
+    .btn-glass:active { transform: scale(0.97); }
+
+    .btn-danger {
+      border-color: rgba(255, 107, 129, 0.48);
+      background: rgba(255, 107, 129, 0.18);
+      color: #ffd6dc;
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 107, 129, 0.28);
+      border-color: rgba(255, 107, 129, 0.65);
+    }
+
+    .glass-input, .glass-select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(6, 9, 24, 0.78);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-input:focus, .glass-select:focus {
+      border-color: var(--stitch-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    /* App Layout */
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(134px + env(safe-area-inset-bottom, 0px));
+      position: relative;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--stitch-blue), var(--cosmic-violet));
+      box-shadow: 0 0 12px var(--stitch-blue);
+      flex-shrink: 0;
+    }
+
+    .brand-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      padding-left: 20px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sync-pill {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 22, 52, 0.65);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.7);
+      flex-shrink: 0;
+    }
+
+    .sync-pill.synced {
+      color: #99f6e4;
+      border-color: rgba(45, 212, 191, 0.42);
+      background: rgba(45, 212, 191, 0.12);
+    }
+
+    .sync-pill.synced .sync-dot {
+      background: var(--mint-glow);
+      box-shadow: 0 0 10px var(--mint-glow);
+      animation: syncPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.82); }
+    }
+
+    .parent-btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 22, 52, 0.72);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .parent-btn:hover {
+      background: rgba(46, 134, 222, 0.28);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .parent-btn.unlocked {
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.24), rgba(46, 134, 222, 0.3));
+      border-color: rgba(45, 212, 191, 0.65);
+      color: #99f6e4;
+      box-shadow: 0 0 22px rgba(45, 212, 191, 0.25);
+    }
+
+    /* Clean, Uncluttered Inspirational Hero Banner */
+    .hero-card {
+      position: relative;
+      border-radius: 26px;
+      padding: 32px 28px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      min-height: 176px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      background:
+        radial-gradient(circle at 86% 20%, rgba(139, 92, 246, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 16% 85%, rgba(56, 189, 248, 0.26) 0%, transparent 50%),
+        linear-gradient(135deg, rgba(16, 26, 66, 0.82) 0%, rgba(25, 30, 78, 0.64) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.32);
+      box-shadow: 0 22px 48px rgba(2, 6, 23, 0.58);
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .hero-card:hover {
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .hero-card:active {
+      transform: scale(0.992);
+    }
+
+    .hero-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: none;
+      pointer-events: none;
+    }
+
+    .hero-bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center var(--hero-focus, 40%);
+      opacity: var(--hero-opacity, 0.55);
+    }
+
+    .hero-bg-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(6, 9, 24, 0.84) 0%, rgba(13, 19, 51, 0.56) 62%, rgba(6, 9, 24, 0.36) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--stitch-blue);
+    }
+
+    .hero-headline {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 4vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(6, 9, 24, 0.82);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      font-weight: 500;
+      color: rgba(241, 245, 249, 0.92);
+      max-width: 560px;
+      text-shadow: 0 2px 12px rgba(6, 9, 24, 0.74);
+    }
+
+    /* Layout Grids */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: 1.02fr 0.98fr;
+        align-items: start;
+      }
+    }
+
+    /* Progress Ring & Balance Card */
+    .score-card {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .score-card {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .ring-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    .score-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .score-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .score-desc {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #bae6fd;
+    }
+
+    /* 4 Stat Cards (2x2 mobile, 4 columns tablet/desktop) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(46, 134, 222, 0.28), rgba(139, 92, 246, 0.28));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--stitch-blue);
+      box-shadow: 0 6px 18px rgba(46, 134, 222, 0.25);
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-val {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--mint-glow);
+    }
+
+    /* Weekly Progress Wave Chart */
+    .wave-card {
+      padding: 20px;
+    }
+
+    .wave-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .wave-readout {
+      font-size: 0.82rem;
+      color: var(--stitch-blue);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .wave-svg-wrap {
+      width: 100%;
+      overflow: visible;
+    }
+
+    .wave-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .wave-day-hit {
+      cursor: pointer;
+    }
+
+    /* Sections & Chores */
+    .section-card {
+      padding: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .category-group {
+      margin-top: 20px;
+    }
+
+    .category-group:first-child {
+      margin-top: 0;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .category-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--stitch-blue);
+    }
+
+    .category-badge {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-soft);
+    }
+
+    .chore-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .chore-row {
+      position: relative;
+      padding: 15px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      overflow: hidden;
+      transition: all 0.18s ease;
+    }
+
+    .chore-row.status-pending_approval {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.14);
+    }
+
+    .chore-row.status-completed {
+      background: rgba(45, 212, 191, 0.12);
+      border-color: rgba(45, 212, 191, 0.42);
+    }
+
+    .chore-row.status-penalty {
+      background: rgba(255, 107, 129, 0.14);
+      border-color: rgba(255, 107, 129, 0.48);
+    }
+
+    .chore-row.status-excused {
+      opacity: 0.65;
+    }
+
+    .partial-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: linear-gradient(90deg, rgba(46, 134, 222, 0.3), rgba(139, 92, 246, 0.18));
+      pointer-events: none;
+    }
+
+    .chore-tap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .chore-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .chore-check {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .status-completed .chore-check {
+      background: var(--mint-glow);
+      border-color: var(--mint-glow);
+      color: #060918;
+    }
+
+    .status-pending_approval .chore-check {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--amber-glow);
+      color: #fde68a;
+    }
+
+    .status-penalty .chore-check {
+      background: rgba(255, 107, 129, 0.24);
+      border-color: var(--hibiscus-coral);
+      color: #ffd6dc;
+    }
+
+    .chore-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .status-completed .chore-name {
+      text-decoration: line-through;
+      color: rgba(248, 250, 252, 0.65);
+    }
+
+    .chore-desc {
+      font-size: 0.81rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .chore-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .tag {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+    }
+
+    .tag.cyan { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
+    .tag.amber { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+    .tag.mint { background: rgba(45, 212, 191, 0.22); color: #99f6e4; }
+    .tag.coral { background: rgba(255, 107, 129, 0.22); color: #ffd6dc; }
+    .tag.violet { background: rgba(139, 92, 246, 0.24); color: #ede9fe; }
+
+    .pts-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(139, 92, 246, 0.24);
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #f3e8ff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .grade-toolbar {
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .grade-btn {
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .grade-btn.full { background: rgba(45, 212, 191, 0.2); border-color: rgba(45, 212, 191, 0.45); color: #99f6e4; }
+    .grade-btn.partial { background: rgba(46, 134, 222, 0.24); border-color: rgba(46, 134, 222, 0.55); color: #bfdbfe; }
+    .grade-btn.penalty { background: rgba(255, 107, 129, 0.2); border-color: rgba(255, 107, 129, 0.48); color: #ffd6dc; }
+    .grade-btn.excuse { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.2); color: #e2e8f0; }
+
+    .partial-box {
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(6, 9, 24, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-soft);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: linear-gradient(135deg, var(--cosmic-violet), var(--deep-blue));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    /* Rewards Grid */
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    .reward-card {
+      padding: 20px;
+      min-height: 196px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .reward-liquid {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, rgba(139, 92, 246, 0.28) 100%);
+      pointer-events: none;
+      transition: height 0.55s ease;
+    }
+
+    /* Cloud Sync Status Box */
+    .sync-alert {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .sync-alert.show { display: block; }
+    .sync-alert.error {
+      background: rgba(255, 107, 129, 0.16);
+      border: 1px solid rgba(255, 107, 129, 0.45);
+      color: #ffd6dc;
+    }
+    .sync-alert.info {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #bae6fd;
+    }
+
+    /* Floating Bottom Nav (84px Tall, 28px Icons) */
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 540px;
+      height: 84px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 66px;
+      border-radius: 22px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn svg {
+      width: 28px;
+      height: 28px;
+      stroke-width: 2.1;
+    }
+
+    .nav-btn:hover { color: #ffffff; }
+
+    .nav-btn.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.9) 0%, rgba(46, 134, 222, 0.92) 100%);
+      border-color: rgba(255, 255, 255, 0.32);
+      box-shadow: 0 0 26px rgba(139, 92, 246, 0.62), 0 6px 18px rgba(46, 134, 222, 0.44);
+    }
+
+    /* Modals & PIN Pad */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 18, 0.84);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 18px 0;
+    }
+
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.34);
+      transition: all 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--stitch-blue);
+      border-color: var(--stitch-blue);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.72);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    .pin-key {
+      height: 60px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pin-key:hover { background: rgba(46, 134, 222, 0.28); }
+
+    /* Toast */
+    .toast-banner {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top, 0px));
+      right: 18px;
+      z-index: 80;
+      padding: 12px 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* View Switching & Parent Visibility */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: panelIn 0.2s ease; }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .parent-only { display: none !important; }
+    body.parent-unlocked .parent-only { display: inline-flex !important; }
+    .parent-only-block { display: none !important; }
+    body.parent-unlocked .parent-only-block { display: flex !important; }
+  </style>
+</head>
+<body>
+  <div class="cosmic-backdrop"></div>
+  <div class="starfield" id="starfield"></div>
+  <div id="toast" class="glass-pill toast-banner"><span id="toastText">Saved</span></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <div class="brand-title">
+          <span class="brand-orb"></span>
+          <span>Gabriella's Chore Hub</span>
+        </div>
+        <div id="topBarDate" class="brand-date"></div>
+      </div>
+
+      <div class="top-actions">
+        <div id="headerSyncPill" class="sync-pill" title="Cloud Sync Status">
+          <span class="sync-dot"></span>
+          <span id="headerSyncText">Local</span>
+        </div>
+        <button id="parentLockBtn" class="parent-btn" data-action="toggle-parent">
+          <span id="parentLockIcon"></span>
+          <span id="parentLockLabel">Parent</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         TAB 1: TODAY
+         ================================================================ -->
+    <section id="view-today" class="view-panel active">
+      <!-- Clean, Uncluttered Inspirational Hero Banner -->
+      <div class="hero-card" data-action="cycle-spark" title="Tap for a new spark">
+        <div id="heroBgLayer" class="hero-bg-layer">
+          <img id="heroBgImg" alt="Hero Background" />
+          <div class="hero-bg-scrim"></div>
+        </div>
+        <div class="hero-content">
+          <div class="hero-kicker">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>
+            </svg>
+            <span id="heroKickerText">TODAY'S SPARK</span>
+          </div>
+          <h1 id="heroHeadline" class="hero-headline">Small steps make big magic, Gabriella.</h1>
+          <p id="heroSubtitle" class="hero-subtitle">Every little thing you do today helps you shine even brighter.</p>
+        </div>
+      </div>
+
+      <!-- 4 Stat Cards (2x2 mobile, 4 columns tablet/desktop) -->
+      <div class="stats-grid" style="margin-bottom: 18px;">
+        <div class="glass-card stat-card">
+          <div class="stat-icon-badge">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </div>
+          <div class="stat-label">Balance</div>
+          <div id="statBalancePts" class="stat-val">0 pts</div>
+          <div id="statBalanceCash" class="stat-sub">$0.00</div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon-badge" style="color: var(--mint-glow);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div class="stat-label">Today</div>
+          <div id="statTodayCount" class="stat-val">0 / 0</div>
+          <div id="statTodayPct" class="stat-sub">0% done</div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon-badge" style="color: var(--amber-glow);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="stat-label">Waiting Check</div>
+          <div id="statWaitingCount" class="stat-val">0</div>
+          <div id="statWaitingSub" class="stat-sub" style="color: var(--amber-glow);">Ready for parent</div>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-icon-badge" style="color: var(--cosmic-violet);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+            </svg>
+          </div>
+          <div class="stat-label">This Week</div>
+          <div id="statWeekEarned" class="stat-val">0 / 700</div>
+          <div id="statWeekCash" class="stat-sub">$0.00 earned</div>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Dashboard Grid -->
+      <div class="dashboard-grid">
+        <div class="stack">
+          <!-- Glowing Circular Progress Ring & Balance Card -->
+          <div class="glass-card score-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" width="128" height="128">
+                <defs>
+                  <linearGradient id="scoreRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="55%" stop-color="#2e86de" />
+                    <stop offset="100%" stop-color="#8b5cf6" />
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10" />
+                <circle id="scoreRingArc" cx="60" cy="60" r="50" fill="none" stroke="url(#scoreRingGrad)"
+                  stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"
+                  transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 0.6s ease;" />
+              </svg>
+              <div class="ring-center">
+                <div id="scoreRingPct" class="ring-pct">0%</div>
+                <div class="ring-lbl">Today</div>
+              </div>
+            </div>
+            <div class="score-body">
+              <div class="score-title">Today's Progress</div>
+              <p id="scorePtsLine" class="score-desc">0 of 0 pts earned today</p>
+              <div id="scoreBalancePill" class="balance-pill">Balance: 0 pts ($0.00)</div>
+              <div id="scoreNextRewardLine" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;"></div>
+            </div>
+          </div>
+
+          <!-- Weekly Progress Wave Chart (Mon–Sun, zero clipping) -->
+          <div class="glass-card wave-card">
+            <div class="wave-header">
+              <div>
+                <div style="font-size: 1.05rem; font-weight: 800;">Weekly Progress Wave</div>
+                <div id="waveReadout" class="wave-readout">Tap a day to see points earned</div>
+              </div>
+              <div style="text-align: right;">
+                <div id="waveTotalPts" style="font-size: 1.08rem; font-weight: 800; color: var(--stitch-blue);">0 pts</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted);">Mon – Sun</div>
+              </div>
+            </div>
+            <div id="waveSvgWrap" class="wave-svg-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Today's Chores — Strictly Separated Categories -->
+        <div class="glass-card section-card">
+          <div class="section-head">
+            <div class="section-title">Today's Chores</div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-glass btn-danger parent-only" style="padding: 7px 12px; font-size: 0.78rem;" data-action="open-cutoff">
+                Run 8:00 PM Cutoff Review
+              </button>
+              <span id="todayModeHint" class="tag cyan">Tap a chore when done</span>
+            </div>
+          </div>
+          <div id="todayChoresContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: CHORES (WEEKLY PLAN & CHORE BUILDER)
+         ================================================================ -->
+    <section id="view-chores" class="view-panel">
+      <div class="glass-card section-card" style="margin-bottom: 18px;">
+        <div class="section-head" style="margin-bottom: 4px;">
+          <div>
+            <div style="font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; color: var(--stitch-blue); text-transform: uppercase;">
+              Weekly Point Budget (100 pts = $1.00)
+            </div>
+            <h2 id="budgetHeadline" style="font-family: var(--font-serif); font-size: 1.55rem; margin-top: 3px;">
+              700 pts ($7.00/wk)
+            </h2>
+            <p id="budgetBreakdown" style="font-size: 0.84rem; color: var(--text-soft); margin-top: 4px;"></p>
+          </div>
+          <button class="btn-primary parent-only" data-action="open-add-chore">+ Add Chore</button>
+        </div>
+      </div>
+
+      <div id="scheduleFilterBar" class="chip-group" style="margin-bottom: 16px;"></div>
+      <div id="scheduleContainer" class="stack"></div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: REWARDS
+         ================================================================ -->
+    <section id="view-rewards" class="view-panel">
+      <div class="glass-card section-card" style="margin-bottom: 18px;">
+        <div class="section-head" style="margin-bottom: 0;">
+          <div>
+            <div style="font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; color: var(--stitch-blue); text-transform: uppercase;">
+              Spendable Balance
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 12px; margin-top: 4px;">
+              <span id="rewardsBalancePts" style="font-size: 2rem; font-weight: 800;">0 pts</span>
+              <span id="rewardsBalanceCash" style="font-size: 1.15rem; font-weight: 700; color: var(--mint-glow);">$0.00</span>
+            </div>
+          </div>
+          <div class="parent-only" style="gap: 10px; flex-wrap: wrap;">
+            <button class="btn-glass" data-action="open-adjust">+ Adjust Points</button>
+            <button class="btn-primary" data-action="open-add-reward">+ Add Reward</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rewardsGrid" class="rewards-grid" style="margin-bottom: 20px;"></div>
+
+      <!-- Collapsible Activity History -->
+      <div class="glass-card" style="overflow: hidden;">
+        <button data-action="toggle-history" style="width: 100%; background: transparent; border: none; color: #ffffff; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-sans); font-size: 0.96rem; font-weight: 700; cursor: pointer;">
+          <span>Activity History (<span id="historyCount">0</span>)</span>
+          <span id="historyChevron">▾</span>
+        </button>
+        <div id="historyBody" style="display: none; padding: 0 20px 18px; border-top: 1px solid rgba(255,255,255,0.1); max-height: 340px; overflow-y: auto;"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: SETTINGS (STRICTLY PARENT-ONLY)
+         ================================================================ -->
+    <section id="view-settings" class="view-panel">
+      <div class="stack">
+        <!-- 1. Cloud Sync (Firebase + Google Sign-In) Card -->
+        <div class="glass-card section-card">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <div>
+              <div class="section-title">Cloud Sync (Google Sign-In)</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                Sync chores, points, rewards, and background live across phones and tablets.
+              </div>
+            </div>
+            <span id="settingsSyncBadge" class="tag">Local Only</span>
+          </div>
+
+          <div id="syncSignedOutBox">
+            <button class="btn-google" data-action="google-signin">
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <span>Sign in with Google</span>
+            </button>
+          </div>
+
+          <div id="syncSignedInBox" style="display: none;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(45, 212, 191, 0.1); border: 1px solid rgba(45, 212, 191, 0.3);">
+              <div>
+                <div id="syncUserName" style="font-weight: 700; font-size: 0.94rem; color: #ffffff;"></div>
+                <div id="syncUserEmail" style="font-size: 0.8rem; color: #99f6e4;"></div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn-glass" data-action="sync-now">Sync Now</button>
+                <button class="btn-glass btn-danger" data-action="google-signout">Sign Out</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="syncAlertBox" class="sync-alert"></div>
+        </div>
+
+        <!-- 2. Stitch Hero Background Studio -->
+        <div class="glass-card section-card">
+          <div class="section-head">
+            <div class="section-title">Stitch Hero Background Studio</div>
+            <button class="btn-glass btn-danger" data-action="clear-hero-bg">Remove Image</button>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-soft); margin-bottom: 14px;">
+            Upload a Stitch image (auto-compressed for fast cloud sync) or type a relative GitHub path like <code>./stitch-bg.jpg</code>.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <input type="file" id="heroBgFileInput" accept="image/*" style="font-size: 0.84rem;" />
+            <input type="text" id="heroBgUrlInput" class="glass-input" placeholder="./stitch-bg.jpg or https://..." />
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+              <div>
+                <label style="font-size: 0.8rem; color: var(--text-soft);">Image Opacity: <span id="heroOpacityVal">55%</span></label>
+                <input type="range" id="heroOpacitySlider" min="10" max="75" value="55" style="width: 100%;" />
+              </div>
+              <div>
+                <label style="font-size: 0.8rem; color: var(--text-soft);">Vertical Position: <span id="heroFocusVal">40%</span></label>
+                <input type="range" id="heroFocusSlider" min="0" max="100" value="40" style="width: 100%;" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Household Rules & Security -->
+        <div class="glass-card section-card">
+          <div class="section-title" style="margin-bottom: 14px;">Household Rules &amp; Security</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-soft); display: block; margin-bottom: 6px;">4-Digit Parent PIN</label>
+              <input type="text" id="settingPin" maxlength="4" inputmode="numeric" class="glass-input" />
+            </div>
+            <div>
+              <label style="font-size: 0.8rem; color: var(--text-soft); display: block; margin-bottom: 6px;">Daily Cutoff Time</label>
+              <input type="time" id="settingCutoff" class="glass-input" />
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding-top: 22px;">
+              <input type="checkbox" id="settingAllowNegative" style="width: 20px; height: 20px;" />
+              <label for="settingAllowNegative" style="font-size: 0.86rem;">Allow Negative Balance</label>
+            </div>
+          </div>
+          <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+            <button class="btn-primary" data-action="save-settings">Save Rules</button>
+          </div>
+        </div>
+
+        <!-- 4. Backup & Reset -->
+        <div class="glass-card section-card">
+          <div class="section-title" style="margin-bottom: 12px;">Backup &amp; Reset</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <button class="btn-glass" data-action="export-json">Export JSON Backup</button>
+            <label class="btn-glass" style="cursor: pointer;">
+              Import JSON Backup
+              <input type="file" id="importJsonInput" accept=".json" style="display: none;" />
+            </label>
+            <button class="btn-glass btn-danger" data-action="open-reset-confirm">Reset Defaults</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FLOATING LIQUID GLASS BOTTOM NAV -->
+  <div class="bottom-nav-wrap">
+    <nav class="glass-pill bottom-nav" id="bottomNav" aria-label="Main Navigation"></nav>
+  </div>
+
+  <!-- ================================================================
+       MODALS
+       ================================================================ -->
+  <!-- 1. PIN Pad Modal -->
+  <div id="pinModal" class="modal-overlay">
+    <div class="glass-card modal-box" style="text-align: center;">
+      <div class="section-head" style="margin-bottom: 6px;">
+        <div class="section-title">Parent PIN Required</div>
+        <button class="btn-glass" data-action="close-modal" data-modal="pinModal">✕</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-soft);">Default PIN: <strong>1234</strong></p>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div id="pinErrorText" style="font-size: 0.82rem; color: var(--hibiscus-coral); min-height: 20px; margin-bottom: 10px;"></div>
+      <div class="pin-keypad">
+        <button class="pin-key" data-action="pin-digit" data-val="1">1</button>
+        <button class="pin-key" data-action="pin-digit" data-val="2">2</button>
+        <button class="pin-key" data-action="pin-digit" data-val="3">3</button>
+        <button class="pin-key" data-action="pin-digit" data-val="4">4</button>
+        <button class="pin-key" data-action="pin-digit" data-val="5">5</button>
+        <button class="pin-key" data-action="pin-digit" data-val="6">6</button>
+        <button class="pin-key" data-action="pin-digit" data-val="7">7</button>
+        <button class="pin-key" data-action="pin-digit" data-val="8">8</button>
+        <button class="pin-key" data-action="pin-digit" data-val="9">9</button>
+        <button class="pin-key" style="font-size: 0.9rem;" data-action="pin-clear">Clear</button>
+        <button class="pin-key" data-action="pin-digit" data-val="0">0</button>
+        <button class="pin-key" style="font-size: 1.1rem;" data-action="pin-back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Chore Modal -->
+  <div id="choreModal" class="modal-overlay">
+    <div class="glass-card modal-box">
+      <div class="section-head">
+        <div id="choreModalTitle" class="section-title">Add Chore</div>
+        <button class="btn-glass" data-action="close-modal" data-modal="choreModal">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 13px;">
+        <input type="hidden" id="editChoreId" />
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-soft); display: block; margin-bottom: 5px;">Name</label>
+          <input type="text" id="choreTitleInput" class="glass-input" placeholder="e.g., Water Plants" />
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-soft); display: block; margin-bottom: 5px;">Details</label>
+          <input type="text" id="choreDescInput" class="glass-input" placeholder="Short helpful description" />
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-soft); display: block; margin-bottom: 6px;">Type</label>
+          <div class="chip-group" id="modalCategoryChips">
+            <button type="button" class="chip-btn" data-action="modal-cat" data-val="daily">Daily</button>
+            <button type="button" class="chip-btn" data-action="modal-cat" data-val="weekly">Weekly</button>
+            <button type="button" class="chip-btn" data-action="modal-cat" data-val="once">One-Time</button>
+          </div>
+        </div>
+        <div id="modalWeeklyDayWrap" style="display: none;">
+          <label style="font-size: 0.8rem; color: var(--text-soft); display: block; margin-bottom: 6px;">Day of Week</label>
+          <div class="chip-group" id="modalDayChips"></div>
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px;">
+            <span style="color: var(--text-soft);">Points</span>
+            <span id="choreDollarPreview" style="color: var(--mint-glow); font-weight: 700;">$0.15</span>
+          </div>
+          <div class="chip-group" id="modalPointChips" style="margin-bottom: 10px;"></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label style="font-size: 0.74rem; color: var(--text-muted);">Custom Points</label>
+              <input type="number" id="chorePtsInput" class="glass-input" min="0" value="15" />
+            </div>
+            <div>
+              <label style="font-size: 0.74rem; color: var(--text-muted);">Missed Penalty Points</label>
+              <input type="number" id="chorePenInput" class="glass-input" min="0" value="5" />
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" style="width: 100%; padding: 12px;" data-action="save-chore">Save Chore</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 8:00 PM Cutoff Review Modal -->
+  <div id="cutoffModal" class="modal-overlay">
+    <div class="glass-card modal-box">
+      <div class="section-head">
+        <div class="section-title">8:00 PM Cutoff Review</div>
+        <button class="btn-glass" data-action="close-modal" data-modal="cutoffModal">✕</button>
+      </div>
+      <p style="font-size: 0.84rem; color: var(--text-soft); margin-bottom: 14px;">
+        Choose <strong>Apply Penalty</strong> or <strong>Excuse</strong> for each unfinished task today, then confirm.
+      </p>
+      <div id="cutoffList" class="chore-list" style="max-height: 330px; overflow-y: auto; margin-bottom: 16px;"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn-glass" data-action="close-modal" data-modal="cutoffModal">Cancel</button>
+        <button id="btnConfirmCutoff" class="btn-primary" data-action="confirm-cutoff">Confirm Cutoff</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Add / Edit Reward Modal -->
+  <div id="rewardModal" class="modal-overlay">
+    <div class="glass-card modal-box">
+      <div class="section-head">
+        <div id="rewardModalTitle" class="section-title">Add Reward</div>
+        <button class="btn-glass" data-action="close-modal" data-modal="rewardModal">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <input type="hidden" id="editRewardId" />
+        <input type="text" id="rewardTitleInput" class="glass-input" placeholder="Reward Title (e.g., Ice Cream Trip)" />
+        <input type="text" id="rewardSubInput" class="glass-input" placeholder="Short description (optional)" />
+        <div>
+          <label style="font-size: 0.78rem; color: var(--text-soft); display: block; margin-bottom: 5px;">Point Cost (100 pts = $1.00)</label>
+          <input type="number" id="rewardCostInput" class="glass-input" min="10" step="10" value="250" />
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 4px;">
+          <button id="btnDeleteReward" class="btn-glass btn-danger" style="display: none;" data-action="delete-reward">Delete</button>
+          <button class="btn-primary" style="flex: 1;" data-action="save-reward">Save Reward</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Manual Point Adjustment Modal -->
+  <div id="adjustModal" class="modal-overlay">
+    <div class="glass-card modal-box">
+      <div class="section-head">
+        <div class="section-title">Adjust Points</div>
+        <button class="btn-glass" data-action="close-modal" data-modal="adjustModal">✕</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <p style="font-size: 0.84rem; color: var(--text-soft);">Enter a positive number to add bonus points or a negative number to deduct.</p>
+        <input type="number" id="adjustDeltaInput" class="glass-input" value="50" />
+        <input type="text" id="adjustReasonInput" class="glass-input" placeholder="Reason (e.g., Extra helpful today)" />
+        <button class="btn-primary" style="width: 100%;" data-action="apply-adjust">Apply Points</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Reset Confirmation Modal -->
+  <div id="resetConfirmModal" class="modal-overlay">
+    <div class="glass-card modal-box">
+      <div class="section-head">
+        <div class="section-title">Reset App to Defaults?</div>
+        <button class="btn-glass" data-action="close-modal" data-modal="resetConfirmModal">✕</button>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--text-soft); margin-bottom: 18px;">
+        This will restore the default chore list, rewards, and starter balance. Current history will be cleared.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button class="btn-glass" data-action="close-modal" data-modal="resetConfirmModal">Cancel</button>
+        <button class="btn-glass btn-danger" data-action="confirm-reset">Yes, Reset App</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+    // =========================================================================
+    // 1. EXACT FIREBASE CONFIGURATION
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBASxdqlT35Dz-Q2s4xHmOoniUZFYaFaMk",
+      authDomain: "chore-hub-c7bf3.firebaseapp.com",
+      projectId: "chore-hub-c7bf3",
+      storageBucket: "chore-hub-c7bf3.firebasestorage.app",
+      messagingSenderId: "193678256028",
+      appId: "1:193678256028:web:276acac7a35ca19360ca59",
+      measurementId: "G-3P1EHKZRTR"
+    };
+
+    const STORAGE_KEY = 'gabriellas_chore_hub_v4';
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const QUICK_POINTS = [5, 10, 15, 20, 25, 30, 40, 50];
+    const CLIENT_ID = 'tab_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+
+    const SPARKS = [
+      {
+        headline: 'Small steps make big magic, Gabriella.',
+        subtitle: 'Every little thing you do today helps you shine even brighter.'
+      },
+      {
+        headline: 'Every tidy corner is a superpower.',
+        subtitle: 'You are making your space awesome one task at a time.'
+      },
+      {
+        headline: 'You are building awesome habits today!',
+        subtitle: 'Each check mark brings you closer to your favorite rewards.'
+      },
+      {
+        headline: 'Shine bright and make today proud!',
+        subtitle: 'Your hard work and kindness make a huge difference.'
+      },
+      {
+        headline: 'Little helpers grow into big leaders.',
+        subtitle: 'Take it one chore at a time—you have totally got this!'
+      }
+    ];
+
+    // Safe localStorage wrapper with in-memory fallback
+    const memoryStore = {};
+    function safeGetItem(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      }
+    }
+    function safeSetItem(key, val) {
+      memoryStore[key] = val;
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {
+        // Silent fallback in sandboxed/private environments
+      }
+    }
+
+    // Firebase Runtime Handles
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbProvider = null;
+    let currentUser = null;
+    let unsubSnapshot = null;
+    let isCloudConnected = false;
+    let syncDebounceTimer = null;
+    let lastLocalWriteTs = 0;
+
+    // App UI State
+    let state = null;
+    let isParentMode = false;
+    let activeTab = 'today';
+    let scheduleFilter = 'all';
+    let historyOpen = false;
+    let openPartialId = null;
+    let partialPctChoice = 50;
+    let pinBuffer = '';
+    let modalCategory = 'daily';
+    let modalDay = 'Wed';
+    let sparkIndex = 0;
+    let selectedWaveDay = null;
+    let cutoffChoices = {}; // { choreId: 'penalty' | 'excused' }
+    let toastTimer = null;
+
+    // =========================================================================
+    // 2. HELPERS & DEFAULT DATA (700 pts = $7.00 / week)
+    // =========================================================================
+    function getTodayKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDayShort(dateObj = new Date()) {
+      return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dateObj.getDay()];
+    }
+
+    function getWeekDateKeys(refDate = new Date()) {
+      const monOffset = (refDate.getDay() + 6) % 7;
+      const monday = new Date(refDate);
+      monday.setDate(refDate.getDate() - monOffset);
+      return DAYS.map((lbl, idx) => {
+        const cur = new Date(monday);
+        cur.setDate(monday.getDate() + idx);
+        return { lbl, key: getTodayKey(cur) };
+      });
+    }
+
+    function formatDollars(pts) {
+      const num = Number(pts) || 0;
+      const sign = num < 0 ? '-' : '';
+      return `${sign}$${(Math.abs(num) / 100).toFixed(2)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function createDefaultState() {
+      return {
+        points: 200,
+        updatedAt: Date.now(),
+        lastWriter: CLIENT_ID,
+        settings: {
+          pin: '1234',
+          cutoffTime: '20:00',
+          allowNegative: false,
+          heroOpacity: 55,
+          heroFocus: 40
+        },
+        heroBg: '',
+        chores: [
+          // Daily Chores (5 chores = 80 pts/day = 560 pts/wk)
+          {
+            id: 'd1',
+            title: 'Morning Routine',
+            description: 'Get dressed, brush teeth & brush hair',
+            category: 'daily',
+            day: '',
+            points: 15,
+            penalty: 5
+          },
+          {
+            id: 'd2',
+            title: 'Clean Bedroom',
+            description: 'Make bed, clear floor & tidy desk',
+            category: 'daily',
+            day: '',
+            points: 15,
+            penalty: 5
+          },
+          {
+            id: 'd3',
+            title: 'Pick Up Playroom & House',
+            description: 'Put away all toys, clothes & clutter around the house',
+            category: 'daily',
+            day: '',
+            points: 20,
+            penalty: 5
+          },
+          {
+            id: 'd4',
+            title: '20 Min Reading / ABC Mouse / Homework',
+            description: 'Focus time with books, ABC Mouse, or schoolwork',
+            category: 'daily',
+            day: '',
+            points: 15,
+            penalty: 5
+          },
+          {
+            id: 'd5',
+            title: 'Bedtime Routine',
+            description: 'Put on pajamas & brush teeth',
+            category: 'daily',
+            day: '',
+            points: 15,
+            penalty: 5
+          },
+          // Weekly Chores (4 chores = 140 pts/wk)
+          {
+            id: 'w1',
+            title: 'Put Away Clean Laundry',
+            description: 'Put away all folded clean clothes',
+            category: 'weekly',
+            day: 'Wed',
+            points: 35,
+            penalty: 10
+          },
+          {
+            id: 'w2',
+            title: 'Wipe Bathroom Sink & Mirror',
+            description: 'Wipe down sink counter and mirror',
+            category: 'weekly',
+            day: 'Fri',
+            points: 30,
+            penalty: 10
+          },
+          {
+            id: 'w3',
+            title: 'Organize Bookshelf & Art Supplies',
+            description: 'Neatly organize books, crayons, and craft supplies',
+            category: 'weekly',
+            day: 'Sat',
+            points: 35,
+            penalty: 10
+          },
+          {
+            id: 'w4',
+            title: 'Help Vacuum / Sweep Family Room',
+            description: 'Help vacuum or sweep the family room floor',
+            category: 'weekly',
+            day: 'Sun',
+            points: 40,
+            penalty: 10
+          }
+        ],
+        rewards: [
+          { id: 'r1', title: '$1.00 Cash', subtitle: '$1.00 spendable cash', cost: 100 },
+          { id: 'r2', title: 'Movie Choice', subtitle: 'Pick family movie night', cost: 250 },
+          { id: 'r3', title: 'Staying Up Later', subtitle: '+30 mins on weekend', cost: 350 },
+          { id: 'r4', title: 'Dinner Choice', subtitle: 'Pick family dinner', cost: 500 },
+          { id: 'r5', title: 'A Party', subtitle: 'Special celebration with friends/family', cost: 2500 }
+        ],
+        dailyLog: {},
+        activity: [
+          {
+            id: 'a_init',
+            title: "Welcome to Gabriella's Chore Hub!",
+            detail: 'Starting balance: 200 pts ($2.00)',
+            delta: 200,
+            ts: new Date().toISOString()
+          }
+        ]
+      };
+    }
+
+    function normalizeState(rawObj) {
+      const def = createDefaultState();
+      const merged = Object.assign({}, def, rawObj || {});
+      merged.settings = Object.assign({}, def.settings, (rawObj && rawObj.settings) || {});
+      if (!Array.isArray(merged.chores)) merged.chores = def.chores;
+      if (!Array.isArray(merged.rewards)) merged.rewards = def.rewards;
+      if (!Array.isArray(merged.activity)) merged.activity = def.activity;
+      if (!merged.dailyLog || typeof merged.dailyLog !== 'object') merged.dailyLog = {};
+      return merged;
+    }
+
+    function loadLocalState() {
+      const raw = safeGetItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          state = normalizeState(JSON.parse(raw));
+          return;
+        } catch (e) {
+          // Fall through
+        }
+      }
+      state = createDefaultState();
+    }
+
+    function saveState(skipCloud = false) {
+      state.updatedAt = Date.now();
+      state.lastWriter = CLIENT_ID;
+      lastLocalWriteTs = state.updatedAt;
+      safeSetItem(STORAGE_KEY, JSON.stringify(state));
+
+      if (!skipCloud && currentUser && fbDb) {
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => {
+          pushStateToFirestore();
+        }, 250);
+      }
+    }
+
+    // =========================================================================
+    // 3. FIREBASE INITIALIZATION, GOOGLE SIGN-IN & REAL-TIME SYNC
+    // =========================================================================
+    function setSyncAlert(message, type = 'info') {
+      const box = document.getElementById('syncAlertBox');
+      if (!box) return;
+      if (!message) {
+        box.className = 'sync-alert';
+        box.textContent = '';
+        return;
+      }
+      box.className = `sync-alert show ${type}`;
+      box.textContent = message;
+    }
+
+    function getFriendlyFirebaseError(err) {
+      const code = (err && err.code) || '';
+      if (code === 'auth/unauthorized-domain') {
+        return `This domain (${window.location.hostname || 'preview'}) is not authorized yet. In Firebase Console → Authentication → Settings → Authorized domains, add your GitHub Pages domain (e.g., yourusername.github.io).`;
+      }
+      if (code === 'auth/popup-blocked') {
+        return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+      }
+      if (code === 'auth/popup-closed-by-user') {
+        return 'Sign-in window was closed before completing. Tap "Sign in with Google" to try again.';
+      }
+      if (code === 'permission-denied' || code === 'firestore/permission-denied') {
+        return 'Firestore permission denied. Verify that your signed-in Google email is listed in your Firestore Security Rules under match /households/{docId}.';
+      }
+      return (err && err.message) ? err.message : 'Unable to connect to Cloud Sync right now. Running safely in Local mode.';
+    }
+
+    async function pushStateToFirestore(manual = false) {
+      if (!currentUser || !fbDb) return;
+      try {
+        const ref = doc(fbDb, 'households', 'gabriella-chore-hub');
+        await setDoc(ref, state);
+        isCloudConnected = true;
+        renderSyncUI();
+        if (manual) {
+          setSyncAlert('Cloud sync complete!', 'info');
+          showToast('Synced to cloud');
+        }
+      } catch (err) {
+        isCloudConnected = false;
+        renderSyncUI();
+        setSyncAlert(getFriendlyFirebaseError(err), 'error');
+      }
+    }
+
+    function subscribeToHouseholdDoc() {
+      if (!fbDb || !currentUser) return;
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch (e) {}
+        unsubSnapshot = null;
+      }
+      try {
+        const ref = doc(fbDb, 'households', 'gabriella-chore-hub');
+        unsubSnapshot = onSnapshot(
+          ref,
+          (snap) => {
+            isCloudConnected = true;
+            setSyncAlert('');
+            if (!snap.exists()) {
+              pushStateToFirestore(false);
+            } else {
+              const remote = snap.data();
+              const isOwnEcho =
+                remote &&
+                remote.lastWriter === CLIENT_ID &&
+                remote.updatedAt === lastLocalWriteTs;
+              if (!isOwnEcho && remote) {
+                state = normalizeState(remote);
+                safeSetItem(STORAGE_KEY, JSON.stringify(state));
+                renderAll();
+              }
+            }
+            renderSyncUI();
+          },
+          (err) => {
+            isCloudConnected = false;
+            renderSyncUI();
+            setSyncAlert(getFriendlyFirebaseError(err), 'error');
+          }
+        );
+      } catch (err) {
+        isCloudConnected = false;
+        renderSyncUI();
+        setSyncAlert(getFriendlyFirebaseError(err), 'error');
+      }
+    }
+
+    function initFirebaseSafe() {
+      try {
+        fbApp = initializeApp(firebaseConfig);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+        fbProvider = new GoogleAuthProvider();
+        fbProvider.setCustomParameters({ prompt: 'select_account' });
+
+        onAuthStateChanged(fbAuth, (user) => {
+          currentUser = user || null;
+          if (currentUser) {
+            subscribeToHouseholdDoc();
+          } else {
+            if (unsubSnapshot) {
+              try { unsubSnapshot(); } catch (e) {}
+              unsubSnapshot = null;
+            }
+            isCloudConnected = false;
+          }
+          renderSyncUI();
+        });
+      } catch (err) {
+        // Offline or blocked CDN: continue cleanly in local mode
+        isCloudConnected = false;
+        renderSyncUI();
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      if (!fbAuth || !fbProvider) {
+        setSyncAlert('Firebase could not initialize (you may be offline). Local saving is still active.', 'error');
+        return;
+      }
+      setSyncAlert('Opening Google Sign-In...', 'info');
+      try {
+        await signInWithPopup(fbAuth, fbProvider);
+        setSyncAlert('');
+        showToast('Signed in with Google!');
+      } catch (err) {
+        setSyncAlert(getFriendlyFirebaseError(err), 'error');
+      }
+    }
+
+    async function handleGoogleSignOut() {
+      if (!fbAuth) return;
+      try {
+        if (unsubSnapshot) {
+          unsubSnapshot();
+          unsubSnapshot = null;
+        }
+        await signOut(fbAuth);
+        currentUser = null;
+        isCloudConnected = false;
+        setSyncAlert('');
+        renderSyncUI();
+        showToast('Signed out — using Local mode');
+      } catch (err) {
+        setSyncAlert(getFriendlyFirebaseError(err), 'error');
+      }
+    }
+
+    function renderSyncUI() {
+      const pill = document.getElementById('headerSyncPill');
+      const pillText = document.getElementById('headerSyncText');
+      const badge = document.getElementById('settingsSyncBadge');
+      const signedOutBox = document.getElementById('syncSignedOutBox');
+      const signedInBox = document.getElementById('syncSignedInBox');
+      const nameEl = document.getElementById('syncUserName');
+      const emailEl = document.getElementById('syncUserEmail');
+
+      const synced = Boolean(currentUser && isCloudConnected);
+      if (pill) pill.classList.toggle('synced', synced);
+      if (pillText) pillText.textContent = synced ? 'Synced' : 'Local';
+
+      if (badge) {
+        badge.textContent = synced ? 'Synced Live' : currentUser ? 'Connecting...' : 'Local Only';
+        badge.className = synced ? 'tag mint' : 'tag';
+      }
+      if (signedOutBox && signedInBox) {
+        signedOutBox.style.display = currentUser ? 'none' : 'block';
+        signedInBox.style.display = currentUser ? 'block' : 'none';
+      }
+      if (currentUser) {
+        if (nameEl) nameEl.textContent = currentUser.displayName || 'Family Account';
+        if (emailEl) emailEl.textContent = currentUser.email || '';
+      }
+    }
+
+    // =========================================================================
+    // 4. UI UTILITIES & NAVIGATION
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toastText');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function requireParent() {
+      if (!isParentMode) {
+        openPinModal();
+        return false;
+      }
+      return true;
+    }
+
+    function switchTab(tab) {
+      if (tab === 'settings' && !isParentMode) {
+        openPinModal();
+        return;
+      }
+      activeTab = tab;
+      document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
+      const target = document.getElementById('view-' + tab);
+      if (target) target.classList.add('active');
+      renderBottomNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. CHORE & BUDGET CALCULATIONS
+    // =========================================================================
+    function isWeeklyCompletedThisWeek(choreId) {
+      const todayKey = getTodayKey();
+      const week = getWeekDateKeys();
+      for (const w of week) {
+        if (w.key === todayKey) continue;
+        const entry = state.dailyLog[w.key] && state.dailyLog[w.key][choreId];
+        if (entry && (entry.status === 'completed' || entry.status === 'partial' || entry.status === 'excused')) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function getTodayCategorized() {
+      const dayShort = getDayShort();
+      const daily = state.chores.filter((c) => c.category === 'daily');
+      const weekly = state.chores.filter((c) => {
+        if (c.category !== 'weekly') return false;
+        if (c.day === dayShort) return true;
+        return !isWeeklyCompletedThisWeek(c.id);
+      });
+      const once = state.chores.filter((c) => c.category === 'once');
+      return { daily, weekly, once, all: [...daily, ...weekly, ...once] };
+    }
+
+    function getWeeklyBudget() {
+      let dailyPerDay = 0;
+      let weeklyTotal = 0;
+      for (const c of state.chores) {
+        if (c.category === 'daily') dailyPerDay += Number(c.points) || 0;
+        else if (c.category === 'weekly') weeklyTotal += Number(c.points) || 0;
+      }
+      const dailyTotal = dailyPerDay * 7;
+      return {
+        dailyPerDay,
+        dailyTotal,
+        weeklyTotal,
+        grandTotal: dailyTotal + weeklyTotal
+      };
+    }
+
+    function getWeekEarnedTotal() {
+      const week = getWeekDateKeys();
+      let total = 0;
+      for (const w of week) {
+        const log = state.dailyLog[w.key] || {};
+        for (const key of Object.keys(log)) {
+          total += Math.max(0, Number(log[key].delta) || 0);
+        }
+      }
+      return total;
+    }
+
+    function getClosestReward() {
+      const sorted = [...state.rewards].sort((a, b) => a.cost - b.cost);
+      for (const r of sorted) {
+        if (state.points < r.cost) return r;
+      }
+      return sorted[sorted.length - 1] || null;
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function renderAll() {
+      document.body.classList.toggle('parent-unlocked', isParentMode);
+      renderTopBar();
+      renderSyncUI();
+      renderBottomNav();
+      renderHeroBg();
+      renderTodayView();
+      renderChoresView();
+      renderRewardsView();
+      renderSettingsView();
+    }
+
+    function renderTopBar() {
+      const dateEl = document.getElementById('topBarDate');
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric'
+        });
+      }
+      const btn = document.getElementById('parentLockBtn');
+      const icon = document.getElementById('parentLockIcon');
+      const label = document.getElementById('parentLockLabel');
+      if (btn) btn.classList.toggle('unlocked', isParentMode);
+      if (icon) {
+        icon.innerHTML = isParentMode
+          ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
+          : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      }
+      if (label) label.textContent = isParentMode ? 'Lock' : 'Parent';
+    }
+
+    function renderBottomNav() {
+      const nav = document.getElementById('bottomNav');
+      if (!nav) return;
+      const tabs = [
+        {
+          id: 'today',
+          label: 'Today',
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+        },
+        {
+          id: 'chores',
+          label: 'Chores',
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+        },
+        {
+          id: 'rewards',
+          label: 'Rewards',
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>'
+        }
+      ];
+
+      if (isParentMode) {
+        tabs.push({
+          id: 'settings',
+          label: 'Settings',
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+        });
+      }
+
+      nav.innerHTML = tabs
+        .map(
+          (t) =>
+            `<button class="nav-btn ${activeTab === t.id ? 'active' : ''}" data-action="nav" data-tab="${t.id}">${t.svg}<span>${t.label}</span></button>`
+        )
+        .join('');
+    }
+
+    function renderHeroBg() {
+      const layer = document.getElementById('heroBgLayer');
+      const img = document.getElementById('heroBgImg');
+      if (!layer || !img) return;
+      if (state.heroBg) {
+        layer.style.display = 'block';
+        img.src = state.heroBg;
+        layer.style.setProperty('--hero-opacity', (state.settings.heroOpacity || 55) / 100);
+        layer.style.setProperty('--hero-focus', (state.settings.heroFocus || 40) + '%');
+      } else {
+        layer.style.display = 'none';
+      }
+    }
+
+    function renderTodayView() {
+      const todayKey = getTodayKey();
+      const map = state.dailyLog[todayKey] || {};
+      const cats = getTodayCategorized();
+
+      let possiblePts = 0;
+      let earnedPts = 0;
+      let doneCount = 0;
+      let waitingCount = 0;
+      let dailyDone = 0;
+
+      for (const c of cats.all) {
+        possiblePts += Number(c.points) || 0;
+        const e = map[c.id];
+        if (e && e.status === 'completed') {
+          earnedPts += e.delta || c.points;
+          doneCount += 1;
+          if (c.category === 'daily') dailyDone += 1;
+        } else if (e && e.status === 'partial') {
+          earnedPts += e.delta || 0;
+          doneCount += 0.5;
+          if (c.category === 'daily') dailyDone += 0.5;
+        } else if (e && e.status === 'pending_approval') {
+          waitingCount += 1;
+        } else if (e && e.status === 'excused') {
+          if (c.category === 'daily') dailyDone += 1;
+        }
+      }
+
+      const pct = possiblePts > 0 ? Math.min(100, Math.round((earnedPts / possiblePts) * 100)) : 0;
+
+      // State-aware Inspirational Hero Messaging
+      const kicker = document.getElementById('heroKickerText');
+      const headline = document.getElementById('heroHeadline');
+      const subtitle = document.getElementById('heroSubtitle');
+      if (cats.daily.length > 0 && dailyDone >= cats.daily.length) {
+        kicker.textContent = 'ALL DAILY CHORES DONE';
+        headline.textContent = 'You did it, Gabriella!';
+        subtitle.textContent = 'Every daily chore is complete—be so proud of your awesome hard work today!';
+      } else if (waitingCount > 0) {
+        kicker.textContent = 'GREAT PROGRESS';
+        headline.textContent = 'Awesome work, Gabriella!';
+        subtitle.textContent = `${waitingCount} chore${waitingCount === 1 ? ' is' : 's are'} waiting for a parent check—keep shining!`;
+      } else {
+        const spark = SPARKS[sparkIndex % SPARKS.length];
+        kicker.textContent = "TODAY'S SPARK";
+        headline.textContent = spark.headline;
+        subtitle.textContent = spark.subtitle;
+      }
+
+      // Progress Ring & Balance Card
+      const arc = document.getElementById('scoreRingArc');
+      if (arc) {
+        const circ = 314.16;
+        arc.style.strokeDashoffset = circ - (circ * pct) / 100;
+      }
+      document.getElementById('scoreRingPct').textContent = `${pct}%`;
+      document.getElementById('scorePtsLine').textContent = `${earnedPts} of ${possiblePts} pts earned today`;
+      document.getElementById('scoreBalancePill').textContent = `Balance: ${state.points} pts (${formatDollars(state.points)})`;
+
+      const closest = getClosestReward();
+      const nextLine = document.getElementById('scoreNextRewardLine');
+      if (closest) {
+        const rem = Math.max(0, closest.cost - state.points);
+        nextLine.textContent =
+          rem === 0
+            ? `Ready to redeem: ${closest.title}!`
+            : `Next reward: ${closest.title} (${rem} pts to go)`;
+      } else {
+        nextLine.textContent = '';
+      }
+
+      // 4 Stat Cards
+      const budget = getWeeklyBudget();
+      const weekEarned = getWeekEarnedTotal();
+      document.getElementById('statBalancePts').textContent = `${state.points} pts`;
+      document.getElementById('statBalanceCash').textContent = formatDollars(state.points);
+      document.getElementById('statTodayCount').textContent = `${Math.floor(doneCount)} / ${cats.all.length}`;
+      document.getElementById('statTodayPct').textContent = `${pct}% done`;
+      document.getElementById('statWaitingCount').textContent = String(waitingCount);
+      document.getElementById('statWaitingSub').textContent =
+        waitingCount === 0 ? 'All caught up' : 'Waiting for parent';
+      document.getElementById('statWeekEarned').textContent = `${weekEarned} / ${budget.grandTotal}`;
+      document.getElementById('statWeekCash').textContent = `${formatDollars(weekEarned)} earned`;
+
+      // Weekly Wave Chart
+      renderWaveChart();
+
+      // Today's Chores — Strictly Separated Categories
+      document.getElementById('todayModeHint').textContent = isParentMode
+        ? 'Parent Mode: Grade Chores'
+        : 'Tap a chore when done';
+
+      let html = '';
+      html += renderTodayCategory('Daily Chores', cats.daily, map);
+      html += renderTodayCategory('Weekly Chores', cats.weekly, map);
+      if (cats.once.length > 0) {
+        html += renderTodayCategory('One-Time Chores', cats.once, map);
+      }
+      document.getElementById('todayChoresContainer').innerHTML = html;
+    }
+
+    function renderTodayCategory(title, list, dayMap) {
+      let done = 0;
+      for (const c of list) {
+        const st = dayMap[c.id] && dayMap[c.id].status;
+        if (st === 'completed' || st === 'excused') done++;
+      }
+      const cards = list.length
+        ? `<div class="chore-list">${list.map((c) => renderChoreCard(c, dayMap[c.id])).join('')}</div>`
+        : `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 4px;">No ${escapeHtml(title.toLowerCase())} remaining.</p>`;
+
+      return `
+        <div class="category-group">
+          <div class="category-header">
+            <span class="category-label">${escapeHtml(title)}</span>
+            <span class="category-badge">${done} / ${list.length}</span>
+          </div>
+          ${cards}
+        </div>
+      `;
+    }
+
+    function renderChoreCard(chore, entry) {
+      const status = (entry && entry.status) || 'active';
+      const isGraded = ['completed', 'partial', 'penalty', 'excused'].includes(status);
+
+      let checkIcon = '';
+      if (status === 'completed') {
+        checkIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      } else if (status === 'pending_approval') {
+        checkIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+      } else if (status === 'penalty') {
+        checkIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+      }
+
+      let statusBadge = '';
+      if (status === 'pending_approval') statusBadge = '<span class="tag amber">Waiting for Parent</span>';
+      else if (status === 'completed') statusBadge = `<span class="tag mint">Full +${entry.delta} pts</span>`;
+      else if (status === 'partial') statusBadge = `<span class="tag cyan">${entry.partialPct}% (+${entry.delta} pts)</span>`;
+      else if (status === 'penalty') statusBadge = `<span class="tag coral">Penalty (${entry.delta} pts)</span>`;
+      else if (status === 'excused') statusBadge = '<span class="tag">Excused</span>';
+
+      const dayTag = chore.category === 'weekly' && chore.day ? `<span class="tag violet">${escapeHtml(chore.day)}</span>` : '';
+      const partialBg = status === 'partial' ? `<div class="partial-fill" style="width:${entry.partialPct}%;"></div>` : '';
+
+      let parentToolbar = '';
+      if (isParentMode) {
+        parentToolbar = '<div class="grade-toolbar">';
+        if (!isGraded) {
+          parentToolbar += `
+            <button class="grade-btn full" data-action="grade" data-id="${chore.id}" data-status="completed">Full (100%)</button>
+            <button class="grade-btn partial" data-action="toggle-partial" data-id="${chore.id}">Partial</button>
+            <button class="grade-btn penalty" data-action="grade" data-id="${chore.id}" data-status="penalty">Penalty (-${chore.penalty})</button>
+            <button class="grade-btn excuse" data-action="grade" data-id="${chore.id}" data-status="excused">Excuse</button>
+          `;
+        } else {
+          parentToolbar += `<button class="grade-btn excuse" data-action="grade" data-id="${chore.id}" data-status="active">Reset</button>`;
+        }
+        parentToolbar += '</div>';
+      }
+
+      let partialPopover = '';
+      if (isParentMode && openPartialId === chore.id) {
+        partialPopover = `
+          <div class="partial-box">
+            <div class="chip-group">
+              ${[25, 50, 75]
+                .map((p) => {
+                  const calc = Math.round((chore.points * p) / 100);
+                  return `<button class="chip-btn ${partialPctChoice === p ? 'active' : ''}" data-action="set-partial-pct" data-val="${p}">${p}% (+${calc} pts)</button>`;
+                })
+                .join('')}
+            </div>
+            <input type="text" id="partialNote_${chore.id}" class="glass-input" placeholder="Optional parent note..." />
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="btn-glass" data-action="toggle-partial" data-id="">Cancel</button>
+              <button class="btn-primary" data-action="submit-partial" data-id="${chore.id}">Award ${partialPctChoice}%</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="chore-row status-${status}">
+          ${partialBg}
+          <div class="chore-tap" data-action="tap-chore" data-id="${chore.id}">
+            <div class="chore-left">
+              <div class="chore-check">${checkIcon}</div>
+              <div style="min-width:0;">
+                <div class="chore-name">${escapeHtml(chore.title)}</div>
+                ${chore.description ? `<div class="chore-desc">${escapeHtml(chore.description)}</div>` : ''}
+                <div class="chore-badges">${dayTag}${statusBadge}</div>
+                ${entry && entry.note ? `<div style="font-size:0.79rem; color:#bae6fd; margin-top:4px; font-style:italic;">&ldquo;${escapeHtml(entry.note)}&rdquo;</div>` : ''}
+              </div>
+            </div>
+            <div class="pts-chip">+${chore.points} pts</div>
+          </div>
+          ${parentToolbar}
+          ${partialPopover}
+        </div>
+      `;
+    }
+
+    function renderWaveChart() {
+      const weekKeys = getWeekDateKeys();
+      let weekTotal = 0;
+      const data = weekKeys.map((w) => {
+        const log = state.dailyLog[w.key] || {};
+        let pts = 0;
+        for (const k of Object.keys(log)) {
+          pts += Math.max(0, Number(log[k].delta) || 0);
+        }
+        weekTotal += pts;
+        return { lbl: w.lbl, pts };
+      });
+
+      document.getElementById('waveTotalPts').textContent = `${weekTotal} pts (${formatDollars(weekTotal)})`;
+
+      // viewBox="0 0 640 200", Mon at x=56, Sun at x=584, overflow="visible"
+      const vbW = 640;
+      const vbH = 200;
+      const padLeft = 56;
+      const padRight = 56;
+      const padTop = 30;
+      const padBottom = 42;
+      const plotW = vbW - padLeft - padRight;
+      const plotH = vbH - padTop - padBottom;
+      const baseY = vbH - padBottom;
+
+      const maxVal = Math.max(100, ...data.map((d) => d.pts));
+      const pts = data.map((d, idx) => {
+        const x = padLeft + (idx / (data.length - 1)) * plotW;
+        const y = baseY - (d.pts / maxVal) * plotH;
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), lbl: d.lbl, pts: d.pts };
+      });
+
+      let pathD = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const cx = ((pts[i].x + pts[i + 1].x) / 2).toFixed(1);
+        pathD += ` C ${cx} ${pts[i].y}, ${cx} ${pts[i + 1].y}, ${pts[i + 1].x} ${pts[i + 1].y}`;
+      }
+      const areaD = `${pathD} L ${pts[pts.length - 1].x} ${baseY} L ${pts[0].x} ${baseY} Z`;
+
+      const dotsHtml = pts
+        .map((p) => {
+          const isSel = selectedWaveDay === p.lbl;
+          return `
+            <g class="wave-day-hit" data-action="wave-day" data-day="${p.lbl}" data-pts="${p.pts}">
+              <circle cx="${p.x}" cy="${p.y}" r="18" fill="transparent" />
+              <circle cx="${p.x}" cy="${p.y}" r="${isSel ? 11 : 7.5}" fill="${isSel ? 'rgba(45,212,191,0.35)' : 'rgba(56,189,248,0.28)'}" />
+              <circle cx="${p.x}" cy="${p.y}" r="${isSel ? 5.8 : 4.5}" fill="#ffffff" stroke="${isSel ? '#2dd4bf' : '#38bdf8'}" stroke-width="2.4" />
+              <text x="${p.x}" y="${vbH - 12}" text-anchor="middle" fill="${isSel ? '#2dd4bf' : '#e2e8f0'}" font-size="14" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">${p.lbl}</text>
+            </g>
+          `;
+        })
+        .join('');
+
+      document.getElementById('waveSvgWrap').innerHTML = `
+        <svg viewBox="0 0 640 200" overflow="visible" role="img" aria-label="Weekly Progress Wave Chart">
+          <defs>
+            <linearGradient id="waveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#2e86de"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+            <linearGradient id="waveArea" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.36"/>
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padLeft}" y1="${baseY}" x2="${vbW - padRight}" y2="${baseY}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+          <path d="${areaD}" fill="url(#waveArea)" />
+          <path d="${pathD}" fill="none" stroke="url(#waveStroke)" stroke-width="4" stroke-linecap="round" />
+          ${dotsHtml}
+        </svg>
+      `;
+    }
+
+    function renderChoresView() {
+      const b = getWeeklyBudget();
+      document.getElementById('budgetHeadline').textContent = `${b.grandTotal} pts (${formatDollars(b.grandTotal)}/wk)`;
+      document.getElementById('budgetBreakdown').textContent =
+        `Daily: ${b.dailyPerDay} pts/day (${b.dailyTotal} pts/wk) + Weekly: ${b.weeklyTotal} pts/wk`;
+
+      const daily = state.chores.filter((c) => c.category === 'daily');
+      const weekly = state.chores.filter((c) => c.category === 'weekly');
+      const once = state.chores.filter((c) => c.category === 'once');
+
+      const filters = [
+        { id: 'all', label: `All (${state.chores.length})` },
+        { id: 'daily', label: `Daily Chores (${daily.length})` },
+        { id: 'weekly', label: `Weekly Chores (${weekly.length})` },
+        { id: 'once', label: `One-Time (${once.length})` }
+      ];
+
+      document.getElementById('scheduleFilterBar').innerHTML = filters
+        .map(
+          (f) =>
+            `<button class="chip-btn ${scheduleFilter === f.id ? 'active' : ''}" data-action="sched-filter" data-val="${f.id}">${f.label}</button>`
+        )
+        .join('');
+
+      let html = '';
+      if (scheduleFilter === 'all' || scheduleFilter === 'daily') {
+        html += renderScheduleGroup('Daily Chores', `${b.dailyPerDay} pts/day · ${b.dailyTotal} pts/wk`, daily);
+      }
+      if (scheduleFilter === 'all' || scheduleFilter === 'weekly') {
+        html += renderScheduleGroup('Weekly Chores', `${b.weeklyTotal} pts/wk`, weekly);
+      }
+      if (scheduleFilter === 'all' || scheduleFilter === 'once') {
+        html += renderScheduleGroup('One-Time Chores', 'Extra tasks', once);
+      }
+      document.getElementById('scheduleContainer').innerHTML = html;
+    }
+
+    function renderScheduleGroup(title, meta, list) {
+      const rows = list.length
+        ? list
+            .map((c) => {
+              const actions = isParentMode
+                ? `<button class="btn-glass" style="padding:7px 11px; font-size:0.78rem;" data-action="open-edit-chore" data-id="${c.id}">Edit</button>
+                   <button class="btn-glass btn-danger" style="padding:7px 11px; font-size:0.78rem;" data-action="delete-chore" data-id="${c.id}">✕</button>`
+                : '';
+              return `
+                <div class="chore-row" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                  <div style="min-width:0;">
+                    <div class="chore-name">${escapeHtml(c.title)}</div>
+                    ${c.description ? `<div class="chore-desc">${escapeHtml(c.description)}</div>` : ''}
+                    <div class="chore-badges">
+                      <span class="tag cyan">${c.category === 'daily' ? 'Every Day' : c.category === 'weekly' ? 'Weekly · ' + escapeHtml(c.day || 'Any') : 'One-Time'}</span>
+                      <span class="tag">Penalty -${c.penalty} pts</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                    <div style="text-align:right;">
+                      <div style="font-weight:800; color:var(--mint-glow); font-size:0.94rem;">+${c.points} pts</div>
+                      <div style="font-size:0.74rem; color:var(--text-muted);">${formatDollars(c.points)}</div>
+                    </div>
+                    ${actions}
+                  </div>
+                </div>
+              `;
+            })
+            .join('')
+        : `<p style="font-size:0.85rem; color:var(--text-muted); padding:8px 4px;">No ${escapeHtml(title.toLowerCase())} yet.</p>`;
+
+      return `
+        <div class="glass-card section-card">
+          <div class="category-header" style="margin-bottom:14px;">
+            <span class="category-label" style="font-size:0.86rem;">${escapeHtml(title)}</span>
+            <span class="category-badge">${escapeHtml(meta)}</span>
+          </div>
+          <div class="chore-list">${rows}</div>
+        </div>
+      `;
+    }
+
+    function renderRewardsView() {
+      document.getElementById('rewardsBalancePts').textContent = `${state.points} pts`;
+      document.getElementById('rewardsBalanceCash').textContent = formatDollars(state.points);
+
+      document.getElementById('rewardsGrid').innerHTML = state.rewards
+        .map((r) => {
+          const pct = Math.max(0, Math.min(100, Math.round((state.points / r.cost) * 100)));
+          const unlocked = state.points >= r.cost;
+          const editBtn = isParentMode
+            ? `<button class="btn-glass" style="padding:6px 10px; font-size:0.76rem;" data-action="open-edit-reward" data-id="${r.id}">Edit</button>`
+            : '';
+          const redeemBtn = isParentMode
+            ? `<button class="btn-primary" style="padding:8px 15px; font-size:0.8rem;" ${unlocked ? '' : 'disabled'} data-action="redeem-reward" data-id="${r.id}">Redeem</button>`
+            : '';
+
+          return `
+            <div class="glass-card reward-card">
+              <div class="reward-liquid" style="height:${pct}%;"></div>
+              <div style="position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                <div>
+                  <div style="font-size:1.08rem; font-weight:800;">${escapeHtml(r.title)}</div>
+                  <div style="font-size:0.8rem; color:var(--text-soft); margin-top:3px;">${escapeHtml(r.subtitle || '')}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span class="pts-chip">${r.cost} pts</span>
+                  ${editBtn}
+                </div>
+              </div>
+              <div style="position:relative; z-index:1; margin-top:18px;">
+                <div style="height:9px; background:rgba(255,255,255,0.1); border-radius:99px; overflow:hidden;">
+                  <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,var(--cosmic-violet),var(--stitch-blue)); border-radius:99px;"></div>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px;">
+                  <span style="font-size:0.8rem; font-weight:700; color:var(--stitch-blue);">
+                    ${unlocked ? 'Ready to redeem!' : `${r.cost - state.points} pts to go (${pct}%)`}
+                  </span>
+                  ${redeemBtn}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.getElementById('historyCount').textContent = state.activity.length;
+      document.getElementById('historyBody').innerHTML = state.activity
+        .map((a) => {
+          const color = a.delta > 0 ? 'var(--mint-glow)' : a.delta < 0 ? 'var(--hibiscus-coral)' : 'var(--text-muted)';
+          const timeStr = new Date(a.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:0.85rem;">
+              <div>
+                <div style="font-weight:700;">${escapeHtml(a.title)}</div>
+                <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(a.detail)} · ${timeStr}</div>
+              </div>
+              <span style="font-weight:800; color:${color}; white-space:nowrap;">${a.delta > 0 ? '+' + a.delta : a.delta} pts</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderSettingsView() {
+      document.getElementById('settingPin').value = state.settings.pin || '1234';
+      document.getElementById('settingCutoff').value = state.settings.cutoffTime || '20:00';
+      document.getElementById('settingAllowNegative').checked = Boolean(state.settings.allowNegative);
+      document.getElementById('heroOpacitySlider').value = state.settings.heroOpacity || 55;
+      document.getElementById('heroOpacityVal').textContent = `${state.settings.heroOpacity || 55}%`;
+      document.getElementById('heroFocusSlider').value = state.settings.heroFocus || 40;
+      document.getElementById('heroFocusVal').textContent = `${state.settings.heroFocus || 40}%`;
+    }
+
+    // =========================================================================
+    // 7. ACTIONS: PIN, GRADING, CUTOFF REVIEW, CRUD
+    // =========================================================================
+    function openPinModal() {
+      pinBuffer = '';
+      document.getElementById('pinErrorText').textContent = '';
+      updatePinDots();
+      openModal('pinModal');
+    }
+
+    function updatePinDots() {
+      document.querySelectorAll('#pinDots .pin-dot').forEach((dot, i) => {
+        dot.classList.toggle('filled', i < pinBuffer.length);
+      });
+    }
+
+    function handlePinDigit(val) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += val;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        setTimeout(() => {
+          if (pinBuffer === (state.settings.pin || '1234')) {
+            isParentMode = true;
+            closeModal('pinModal');
+            renderAll();
+            showToast('Parent Mode unlocked');
+          } else {
+            document.getElementById('pinErrorText').textContent = 'Incorrect PIN — try again';
+            pinBuffer = '';
+            updatePinDots();
+          }
+        }, 120);
+      }
+    }
+
+    function handleTapChore(id) {
+      const todayKey = getTodayKey();
+      const map = state.dailyLog[todayKey] || {};
+      const status = (map[id] && map[id].status) || 'active';
+
+      if (isParentMode) {
+        gradeChore(id, status === 'completed' ? 'active' : 'completed');
+        return;
+      }
+
+      if (['completed', 'partial', 'penalty', 'excused'].includes(status)) {
+        showToast('Already graded by a parent today!');
+        return;
+      }
+      if (!state.dailyLog[todayKey]) state.dailyLog[todayKey] = {};
+      if (status === 'pending_approval') {
+        delete state.dailyLog[todayKey][id];
+      } else {
+        state.dailyLog[todayKey][id] = { status: 'pending_approval', delta: 0, partialPct: 0, note: '' };
+        showToast('Marked Waiting for Parent!');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function gradeChore(id, status, opts = {}) {
+      if (!requireParent()) return;
+      const chore = state.chores.find((c) => c.id === id);
+      if (!chore) return;
+
+      const todayKey = getTodayKey();
+      if (!state.dailyLog[todayKey]) state.dailyLog[todayKey] = {};
+      const prevDelta = (state.dailyLog[todayKey][id] && state.dailyLog[todayKey][id].delta) || 0;
+
+      let delta = 0;
+      let logTitle = '';
+      let logDetail = '';
+
+      if (status === 'completed') {
+        delta = Number(chore.points) || 0;
+        logTitle = `Completed: ${chore.title}`;
+        logDetail = 'Full credit (100%)';
+      } else if (status === 'partial') {
+        const pct = opts.pct || 50;
+        delta = Math.round(((Number(chore.points) || 0) * pct) / 100);
+        logTitle = `Partial (${pct}%): ${chore.title}`;
+        logDetail = opts.note || 'Partial credit awarded';
+      } else if (status === 'penalty') {
+        delta = -(Number(chore.penalty) || 0);
+        logTitle = `Penalty: ${chore.title}`;
+        logDetail = opts.note || 'Missed / 8:00 PM cutoff';
+      } else if (status === 'excused') {
+        delta = 0;
+        logTitle = `Excused: ${chore.title}`;
+        logDetail = '0 pts · No penalty';
+      }
+
+      let nextPts = state.points - prevDelta + delta;
+      if (!state.settings.allowNegative) nextPts = Math.max(0, nextPts);
+      state.points = nextPts;
+
+      if (status === 'active') {
+        delete state.dailyLog[todayKey][id];
+      } else {
+        state.dailyLog[todayKey][id] = {
+          status,
+          delta,
+          partialPct: status === 'partial' ? opts.pct || 50 : status === 'completed' ? 100 : 0,
+          note: opts.note || ''
+        };
+        state.activity.unshift({
+          id: 'a_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          title: logTitle,
+          detail: logDetail,
+          delta,
+          ts: new Date().toISOString()
+        });
+        state.activity = state.activity.slice(0, 60);
+      }
+
+      openPartialId = null;
+      saveState();
+      renderAll();
+    }
+
+    function openCutoffReview() {
+      if (!requireParent()) return;
+      const todayKey = getTodayKey();
+      const map = state.dailyLog[todayKey] || {};
+      const unfinished = getTodayCategorized().all.filter((c) => {
+        const st = (map[c.id] && map[c.id].status) || 'active';
+        return st === 'active' || st === 'pending_approval';
+      });
+      cutoffChoices = {};
+      unfinished.forEach((c) => {
+        cutoffChoices[c.id] = 'penalty';
+      });
+      renderCutoffModalList(unfinished);
+      openModal('cutoffModal');
+    }
+
+    function renderCutoffModalList(unfinishedList) {
+      const todayKey = getTodayKey();
+      const map = state.dailyLog[todayKey] || {};
+      const list =
+        unfinishedList ||
+        getTodayCategorized().all.filter((c) => {
+          const st = (map[c.id] && map[c.id].status) || 'active';
+          return st === 'active' || st === 'pending_approval';
+        });
+
+      document.getElementById('btnConfirmCutoff').style.display = list.length ? 'inline-flex' : 'none';
+      document.getElementById('cutoffList').innerHTML = list.length
+        ? list
+            .map((c) => {
+              const choice = cutoffChoices[c.id] || 'penalty';
+              return `
+                <div class="chore-row" style="padding:12px 14px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span style="font-weight:700; font-size:0.9rem;">${escapeHtml(c.title)}</span>
+                    <span style="color:#ffd6dc; font-weight:700; font-size:0.82rem;">-${c.penalty} pts</span>
+                  </div>
+                  <div class="chip-group" style="margin-top:9px;">
+                    <button class="chip-btn ${choice === 'penalty' ? 'active' : ''}" data-action="cutoff-choice" data-id="${c.id}" data-val="penalty">Apply Penalty</button>
+                    <button class="chip-btn ${choice === 'excused' ? 'active' : ''}" data-action="cutoff-choice" data-id="${c.id}" data-val="excused">Excuse</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')
+        : '<p style="text-align:center; color:var(--mint-glow); padding:18px; font-weight:700;">All chores for today are already handled!</p>';
+    }
+
+    function openChoreModal(id) {
+      if (!requireParent()) return;
+      const chore = id ? state.chores.find((c) => c.id === id) : null;
+      document.getElementById('choreModalTitle').textContent = chore ? 'Edit Chore' : 'Add Chore';
+      document.getElementById('editChoreId').value = chore ? chore.id : '';
+      document.getElementById('choreTitleInput').value = chore ? chore.title : '';
+      document.getElementById('choreDescInput').value = chore ? chore.description || '' : '';
+      document.getElementById('chorePtsInput').value = chore ? chore.points : 15;
+      document.getElementById('chorePenInput').value = chore ? chore.penalty : 5;
+      modalCategory = chore ? chore.category : 'daily';
+      modalDay = (chore && chore.day) || 'Wed';
+      renderChoreModalControls();
+      openModal('choreModal');
+    }
+
+    function renderChoreModalControls() {
+      document.querySelectorAll('#modalCategoryChips .chip-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-val') === modalCategory);
+      });
+      document.getElementById('modalWeeklyDayWrap').style.display = modalCategory === 'weekly' ? 'block' : 'none';
+      document.getElementById('modalDayChips').innerHTML = DAYS.map(
+        (d) => `<button type="button" class="chip-btn ${modalDay === d ? 'active' : ''}" data-action="modal-day" data-val="${d}">${d}</button>`
+      ).join('');
+
+      const curPts = Number(document.getElementById('chorePtsInput').value) || 0;
+      document.getElementById('choreDollarPreview').textContent = formatDollars(curPts);
+      document.getElementById('modalPointChips').innerHTML = QUICK_POINTS.map(
+        (p) => `<button type="button" class="chip-btn ${curPts === p ? 'active' : ''}" data-action="modal-pts" data-val="${p}">${p}</button>`
+      ).join('');
+    }
+
+    function openRewardModal(id) {
+      if (!requireParent()) return;
+      const r = id ? state.rewards.find((x) => x.id === id) : null;
+      document.getElementById('rewardModalTitle').textContent = r ? 'Edit Reward' : 'Add Reward';
+      document.getElementById('editRewardId').value = r ? r.id : '';
+      document.getElementById('rewardTitleInput').value = r ? r.title : '';
+      document.getElementById('rewardSubInput').value = r ? r.subtitle || '' : '';
+      document.getElementById('rewardCostInput').value = r ? r.cost : 250;
+      document.getElementById('btnDeleteReward').style.display = r ? 'inline-flex' : 'none';
+      openModal('rewardModal');
+    }
+
+    // =========================================================================
+    // 8. CLEAN EVENT DELEGATION
+    // =========================================================================
+    document.addEventListener('click', (ev) => {
+      const el = ev.target.closest('[data-action]');
+      if (!el) return;
+      const action = el.getAttribute('data-action');
+      const id = el.getAttribute('data-id');
+      const val = el.getAttribute('data-val');
+
+      if (action === 'nav') {
+        switchTab(el.getAttribute('data-tab'));
+      } else if (action === 'cycle-spark') {
+        sparkIndex = (sparkIndex + 1) % SPARKS.length;
+        renderTodayView();
+      } else if (action === 'toggle-parent') {
+        if (isParentMode) {
+          isParentMode = false;
+          openPartialId = null;
+          if (activeTab === 'settings') switchTab('today');
+          renderAll();
+          showToast('Locked — Kid Mode active');
+        } else {
+          openPinModal();
+        }
+      } else if (action === 'close-modal') {
+        closeModal(el.getAttribute('data-modal'));
+      } else if (action === 'pin-digit') {
+        handlePinDigit(val);
+      } else if (action === 'pin-clear') {
+        pinBuffer = '';
+        document.getElementById('pinErrorText').textContent = '';
+        updatePinDots();
+      } else if (action === 'pin-back') {
+        pinBuffer = pinBuffer.slice(0, -1);
+        updatePinDots();
+      } else if (action === 'tap-chore') {
+        handleTapChore(id);
+      } else if (action === 'grade') {
+        gradeChore(id, el.getAttribute('data-status'));
+      } else if (action === 'toggle-partial') {
+        if (!requireParent()) return;
+        openPartialId = openPartialId === id || !id ? null : id;
+        partialPctChoice = 50;
+        renderTodayView();
+      } else if (action === 'set-partial-pct') {
+        partialPctChoice = Number(val) || 50;
+        renderTodayView();
+      } else if (action === 'submit-partial') {
+        const noteEl = document.getElementById('partialNote_' + id);
+        gradeChore(id, 'partial', { pct: partialPctChoice, note: noteEl ? noteEl.value.trim() : '' });
+      } else if (action === 'wave-day') {
+        selectedWaveDay = el.getAttribute('data-day');
+        const pts = Number(el.getAttribute('data-pts')) || 0;
+        document.getElementById('waveReadout').textContent = `${selectedWaveDay}: ${pts} pts earned (${formatDollars(pts)})`;
+        renderWaveChart();
+      } else if (action === 'open-cutoff') {
+        openCutoffReview();
+      } else if (action === 'cutoff-choice') {
+        cutoffChoices[id] = val;
+        renderCutoffModalList();
+      } else if (action === 'confirm-cutoff') {
+        if (!requireParent()) return;
+        const ids = Object.keys(cutoffChoices);
+        for (const cid of ids) {
+          gradeChore(cid, cutoffChoices[cid], { note: '8:00 PM Cutoff Review' });
+        }
+        closeModal('cutoffModal');
+        showToast('8:00 PM Cutoff applied');
+      } else if (action === 'sched-filter') {
+        scheduleFilter = val;
+        renderChoresView();
+      } else if (action === 'open-add-chore') {
+        openChoreModal(null);
+      } else if (action === 'open-edit-chore') {
+        openChoreModal(id);
+      } else if (action === 'modal-cat') {
+        modalCategory = val;
+        renderChoreModalControls();
+      } else if (action === 'modal-day') {
+        modalDay = val;
+        renderChoreModalControls();
+      } else if (action === 'modal-pts') {
+        const pts = Number(val) || 0;
+        document.getElementById('chorePtsInput').value = pts;
+        document.getElementById('chorePenInput').value = Math.max(5, Math.round(pts / 3));
+        renderChoreModalControls();
+      } else if (action === 'save-chore') {
+        if (!requireParent()) return;
+        const editId = document.getElementById('editChoreId').value;
+        const title = document.getElementById('choreTitleInput').value.trim();
+        if (!title) return;
+        const obj = {
+          id: editId || 'c_' + Date.now(),
+          title,
+          description: document.getElementById('choreDescInput').value.trim(),
+          category: modalCategory,
+          day: modalCategory === 'weekly' ? modalDay : '',
+          points: Math.max(0, Number(document.getElementById('chorePtsInput').value) || 0),
+          penalty: Math.max(0, Number(document.getElementById('chorePenInput').value) || 0)
+        };
+        if (editId) {
+          state.chores = state.chores.map((c) => (c.id === editId ? obj : c));
+        } else {
+          state.chores.push(obj);
+        }
+        saveState();
+        renderAll();
+        closeModal('choreModal');
+        showToast(editId ? 'Chore updated' : 'Chore added');
+      } else if (action === 'delete-chore') {
+        if (!requireParent()) return;
+        state.chores = state.chores.filter((c) => c.id !== id);
+        saveState();
+        renderAll();
+        showToast('Chore deleted');
+      } else if (action === 'open-add-reward') {
+        openRewardModal(null);
+      } else if (action === 'open-edit-reward') {
+        openRewardModal(id);
+      } else if (action === 'save-reward') {
+        if (!requireParent()) return;
+        const rId = document.getElementById('editRewardId').value;
+        const rTitle = document.getElementById('rewardTitleInput').value.trim();
+        if (!rTitle) return;
+        const rObj = {
+          id: rId || 'r_' + Date.now(),
+          title: rTitle,
+          subtitle: document.getElementById('rewardSubInput').value.trim(),
+          cost: Math.max(10, Number(document.getElementById('rewardCostInput').value) || 100)
+        };
+        if (rId) {
+          state.rewards = state.rewards.map((r) => (r.id === rId ? rObj : r));
+        } else {
+          state.rewards.push(rObj);
+        }
+        saveState();
+        renderAll();
+        closeModal('rewardModal');
+        showToast('Reward saved');
+      } else if (action === 'delete-reward') {
+        if (!requireParent()) return;
+        const delId = document.getElementById('editRewardId').value;
+        state.rewards = state.rewards.filter((r) => r.id !== delId);
+        saveState();
+        renderAll();
+        closeModal('rewardModal');
+        showToast('Reward deleted');
+      } else if (action === 'redeem-reward') {
+        if (!requireParent()) return;
+        const rew = state.rewards.find((r) => r.id === id);
+        if (!rew || state.points < rew.cost) return;
+        state.points -= rew.cost;
+        state.activity.unshift({
+          id: 'a_' + Date.now(),
+          title: `Redeemed: ${rew.title}`,
+          detail: rew.subtitle || 'Reward redeemed',
+          delta: -rew.cost,
+          ts: new Date().toISOString()
+        });
+        saveState();
+        renderAll();
+        showToast(`Redeemed ${rew.title}!`);
+      } else if (action === 'open-adjust') {
+        if (requireParent()) openModal('adjustModal');
+      } else if (action === 'apply-adjust') {
+        if (!requireParent()) return;
+        const delta = Number(document.getElementById('adjustDeltaInput').value) || 0;
+        const reason = document.getElementById('adjustReasonInput').value.trim() || 'Parent adjustment';
+        if (!delta) return;
+        state.points = state.settings.allowNegative ? state.points + delta : Math.max(0, state.points + delta);
+        state.activity.unshift({
+          id: 'a_' + Date.now(),
+          title: delta > 0 ? 'Parent Bonus' : 'Point Adjustment',
+          detail: reason,
+          delta,
+          ts: new Date().toISOString()
+        });
+        saveState();
+        renderAll();
+        closeModal('adjustModal');
+        showToast('Points updated');
+      } else if (action === 'toggle-history') {
+        historyOpen = !historyOpen;
+        document.getElementById('historyBody').style.display = historyOpen ? 'block' : 'none';
+        document.getElementById('historyChevron').textContent = historyOpen ? '▴' : '▾';
+      } else if (action === 'google-signin') {
+        if (requireParent()) handleGoogleSignIn();
+      } else if (action === 'google-signout') {
+        if (requireParent()) handleGoogleSignOut();
+      } else if (action === 'sync-now') {
+        if (requireParent()) pushStateToFirestore(true);
+      } else if (action === 'clear-hero-bg') {
+        if (!requireParent()) return;
+        state.heroBg = '';
+        document.getElementById('heroBgUrlInput').value = '';
+        saveState();
+        renderHeroBg();
+        showToast('Hero background removed');
+      } else if (action === 'save-settings') {
+        if (!requireParent()) return;
+        const pin = document.getElementById('settingPin').value.trim();
+        if (/^\d{4}$/.test(pin)) state.settings.pin = pin;
+        state.settings.cutoffTime = document.getElementById('settingCutoff').value || '20:00';
+        state.settings.allowNegative = document.getElementById('settingAllowNegative').checked;
+        saveState();
+        renderAll();
+        showToast('Household rules saved');
+      } else if (action === 'export-json') {
+        if (!requireParent()) return;
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `gabriellas-chore-hub-${getTodayKey()}.json`;
+        a.click();
+        showToast('Backup exported');
+      } else if (action === 'open-reset-confirm') {
+        if (requireParent()) openModal('resetConfirmModal');
+      } else if (action === 'confirm-reset') {
+        if (!requireParent()) return;
+        state = createDefaultState();
+        saveState();
+        renderAll();
+        closeModal('resetConfirmModal');
+        showToast('App reset to defaults');
+      }
+    });
+
+    // Input Listeners
+    document.getElementById('chorePtsInput').addEventListener('input', () => renderChoreModalControls());
+
+    document.getElementById('heroBgUrlInput').addEventListener('change', (ev) => {
+      if (!requireParent()) return;
+      state.heroBg = ev.target.value.trim();
+      saveState();
+      renderHeroBg();
+      showToast('Hero background updated');
+    });
+
+    document.getElementById('heroBgFileInput').addEventListener('change', (ev) => {
+      if (!requireParent()) return;
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1200;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.heroBg = canvas.toDataURL('image/jpeg', 0.72);
+          saveState();
+          renderHeroBg();
+          showToast('Stitch background uploaded & compressed');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('heroOpacitySlider').addEventListener('input', (ev) => {
+      if (!requireParent()) return;
+      state.settings.heroOpacity = Number(ev.target.value);
+      document.getElementById('heroOpacityVal').textContent = `${ev.target.value}%`;
+      saveState();
+      renderHeroBg();
+    });
+
+    document.getElementById('heroFocusSlider').addEventListener('input', (ev) => {
+      if (!requireParent()) return;
+      state.settings.heroFocus = Number(ev.target.value);
+      document.getElementById('heroFocusVal').textContent = `${ev.target.value}%`;
+      saveState();
+      renderHeroBg();
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (ev) => {
+      if (!requireParent()) return;
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          state = normalizeState(JSON.parse(e.target.result));
+          saveState();
+          renderAll();
+          showToast('Backup imported!');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Init Starfield, Local State, Render, and Safe Firebase
+    function initStarfield() {
+      const sf = document.getElementById('starfield');
+      if (!sf) return;
+      let html = '';
+      for (let i = 0; i < 48; i++) {
+        const size = (Math.random() * 2 + 1).toFixed(1);
+        const dur = (Math.random() * 4 + 2.5).toFixed(1);
+        html += `<div class="star" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;width:${size}px;height:${size}px;--dur:${dur}s;"></div>`;
+      }
+      sf.innerHTML = html;
+    }
+
+    initStarfield();
+    loadLocalState();
+    renderAll();
+    initFirebaseSafe();
+  </script>
+</body>
+</html>
